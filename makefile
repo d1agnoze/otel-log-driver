@@ -1,7 +1,7 @@
 .PHONY: all test build clean enable
 
 DRIVER_IMAGE ?= "d1ag/otel-log-driver"
-PLUGIN_TAG ?= "latest"
+PLUGIN_TAG := $(shell ./scripts/tag.sh)
 PLUGIN_ARCH ?=
 
 all: docker-driver
