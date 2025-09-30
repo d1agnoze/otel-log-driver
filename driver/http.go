@@ -3,7 +3,6 @@ package driver
 import (
 	"encoding/json"
 	"errors"
-	"github.com/docker/go-plugins-helpers/sdk"
 	"log/slog"
 	"net/http"
 	"os"
@@ -12,14 +11,14 @@ import (
 )
 
 type HttpServer struct {
-	srv *sdk.Handler
+	srv *http.Server
 }
 
 func (h *HttpServer) Start() error {
 	slog.Info("starting server")
 
 	go func() {
-		if err := h.srv.ServeUnix("otel", 0); err != nil {
+		if err := h.srv.ListenAndServe(); err != nil {
 			if !errors.Is(err, http.ErrServerClosed) {
 				panic(err)
 			}
@@ -35,16 +34,27 @@ func (h *HttpServer) Start() error {
 func NewHttpServer(addr string) *HttpServer {
 	driver := newDriver()
 
-	handler := sdk.NewHandler(`{"Implements": ["LogDriver"]}`)
-
-	muxHandler(&handler, driver)
-
 	return &HttpServer{
-		srv: &handler,
+		srv: &http.Server{
+			Handler: muxHandler(driver),
+			Addr:    addr,
+		},
 	}
 }
 
-func muxHandler(m *sdk.Handler, d driver) {
+func muxHandler(d driver) *http.ServeMux {
+	m := http.NewServeMux()
+
+	m.HandleFunc("/Plugin.Activate", func(w http.ResponseWriter, r *http.Request) {
+		implementation := map[string]any{
+			"Implements": []string{"LogDriver"},
+		}
+
+		if err := json.NewEncoder(w).Encode(implementation); err != nil {
+			return
+		}
+	})
+
 	m.HandleFunc("/LogDriver.StartLogging", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			File string      `json:"File"`
@@ -83,6 +93,8 @@ func muxHandler(m *sdk.Handler, d driver) {
 			return
 		}
 	})
+
+	return m
 }
 
 func respondError(w http.ResponseWriter, err error) {

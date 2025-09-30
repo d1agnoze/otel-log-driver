@@ -1,12 +1,19 @@
 {
   "description": "OpenTelemetry logging driver",
-  "documentation": "https://github.com/d1agnoze/oteldriver",
+  "documentation": "https://github.com/d1agnoze/otel-log-driver",
   "entrypoint": ["/usr/bin/otel-log-driver"],
   "interface": {
     "types": ["docker.logdriver/1.0"],
-    "socket": "otel.sock"
+    "socket": "127.0.0.1:8080"
   },
   "network": {
     "type": "bridge"
-  }
+  },
+  "env": [
+    {
+      "name": "PORT",
+      "description": "set the port for the HTTP server",
+      "value": "8080"
+    }
+  ]
 }

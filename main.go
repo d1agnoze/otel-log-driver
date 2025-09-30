@@ -1,9 +1,18 @@
 package main
 
-import "github.com/d1agnoze/oteldriver/driver"
+import (
+	"os"
+
+	"github.com/d1agnoze/oteldriver/driver"
+)
 
 func main() {
-	server := driver.NewHttpServer(":8080")
+	addr := os.Getenv("PORT")
+	if addr == "" {
+		panic("web port environment variable is required")
+	}
+
+	server := driver.NewHttpServer(":" + addr)
 
 	if err := server.Start(); err != nil {
 		panic(err)
