@@ -1,0 +1,12 @@
+{
+  "description": "OpenTelemetry logging driver",
+  "documentation": "https://github.com/d1agnoze/oteldriver",
+  "entrypoint": ["/usr/bin/otel-log-driver"],
+  "interface": {
+    "types": ["docker.logdriver/1.0"],
+    "socket": "otel.sock"
+  },
+  "network": {
+    "type": "bridge"
+  }
+}
