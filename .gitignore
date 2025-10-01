@@ -1,3 +1,4 @@
 rootfs
 otel-log-driver-test
 tmp
+_build
